@@ -1,3 +1,5 @@
+[![.NET Build and Test](https://github.com/SHASHANKAUTOMOBILES/EcommerceInventory/actions/workflows/dotnet.yml/badge.svg)](https://github.com/SHASHANKAUTOMOBILES/EcommerceInventory/actions/workflows/dotnet.yml)
+
 
 # E-Commerce Inventory Management API
 
