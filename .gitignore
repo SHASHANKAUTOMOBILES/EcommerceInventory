@@ -1,0 +1,30 @@
+# Build files
+bin/
+obj/
+
+# IDE files
+.vs/
+.vscode/
+.idea/
+
+# SQLite databases and backups
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+
+# Test results
+TestResults/
+coverage/
+
+# macOS files
+.DS_Store
+
+# User-specific files
+*.user
+*.suo
+
+# Environment and secrets
+.env
+.env.*
+appsettings.Local.json
