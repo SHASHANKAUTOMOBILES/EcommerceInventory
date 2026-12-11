@@ -1,11 +1,30 @@
-@ECommerceInventory.API_HostAddress = http://localhost:5097
+@ECommerceInventory.API_HostAddress = http://127.0.0.1:5051
 
-GET {{ECommerceInventory.API_HostAddress}}/openapi/v1.json
+### Get All Products
+GET {{ECommerceInventory.API_HostAddress}}/api/products
 Accept: application/json
 
 ###
 
-GET {{ECommerceInventory.API_HostAddress}}/weatherforecast/
+### Get Product By ID
+GET {{ECommerceInventory.API_HostAddress}}/api/products/1
 Accept: application/json
+
+###
+
+### Get All Orders
+GET {{ECommerceInventory.API_HostAddress}}/api/orders
+Accept: application/json
+
+###
+
+### Place Order
+POST {{ECommerceInventory.API_HostAddress}}/api/orders
+Content-Type: application/json
+
+{
+  "productId": 1,
+  "quantity": 1
+}
 
 ###

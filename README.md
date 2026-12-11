@@ -1,27 +1,36 @@
 [![.NET Build and Test](https://github.com/SHASHANKAUTOMOBILES/EcommerceInventory/actions/workflows/dotnet.yml/badge.svg)](https://github.com/SHASHANKAUTOMOBILES/EcommerceInventory/actions/workflows/dotnet.yml)
 
-
 # E-Commerce Inventory Management API
+
+![.NET](https://img.shields.io/badge/.NET-11.0-512BD4)
+![Language](https://img.shields.io/badge/Language-C%23-blue)
+![Database](https://img.shields.io/badge/Database-SQLite-003B57)
+![Tests](https://img.shields.io/badge/Tests-11%20Passed-brightgreen)
+![API](https://img.shields.io/badge/API-REST-orange)
 
 ## Project Overview
 
-A RESTful E-Commerce Inventory Management API built using ASP.NET Core, Entity Framework Core, and SQLite.
+A RESTful E-Commerce Inventory Management API built using ASP.NET Core, C#, Entity Framework Core, and SQLite.
 
-The application manages products, processes customer orders, updates inventory, and prevents overselling through optimistic concurrency control.
+The application manages product inventory, processes customer orders, automatically updates stock, calculates order totals, and prevents overselling using optimistic concurrency control.
 
 ## Key Features
 
-- Product inventory management
+- Product inventory retrieval
+- Product lookup by ID
 - Order placement and retrieval
 - Automatic stock deduction
-- Order amount calculation
-- Quantity validation
-- Insufficient stock validation
+- Automatic order amount calculation
+- Quantity and product validation
+- Insufficient stock prevention
 - Optimistic concurrency control
 - Concurrent order handling
 - Overselling prevention
 - SQLite database persistence
+- Interactive Scalar API documentation
+- OpenAPI specification
 - Automated controller and integration testing
+- GitHub Actions CI workflow
 
 ## Technology Stack
 
@@ -29,17 +38,31 @@ The application manages products, processes customer orders, updates inventory, 
 |---|---|
 | .NET | 11.0 |
 | ASP.NET Core | 11.0 |
-| C# | .NET 11 compatible |
+| Language | C# |
 | Entity Framework Core | 10.0.0 |
 | Database | SQLite |
+| Scalar.AspNetCore | 3.5.0 |
+| API Documentation | OpenAPI and Scalar |
 | Testing Framework | xUnit |
-| API Documentation | OpenAPI |
+| CI | GitHub Actions |
 | IDE | Visual Studio Code |
+
+## Application Architecture
+
+```mermaid
+flowchart TD
+    A[Client / Scalar API] --> B[ASP.NET Core REST API]
+    B --> C[Products Controller]
+    B --> D[Orders Controller]
+    C --> E[Entity Framework Core]
+    D --> E
+    E --> F[(SQLite Database)]
+```
 
 ## Project Structure
 
 ```text
-Ecommerceinventory/
+EcommerceInventory/
 ├── ECommerceInventory.API/
 │   ├── Controllers/
 │   │   ├── ProductsController.cs
@@ -48,7 +71,8 @@ Ecommerceinventory/
 │   ├── data/
 │   ├── Migrations/
 │   ├── Program.cs
-│   └── appsettings.json
+│   ├── appsettings.json
+│   └── ECommerceInventory.API.http
 ├── ECommerceInventory.Tests/
 │   ├── OrdersControllerTests.cs
 │   ├── OrdersIntegrationTests.cs
@@ -66,48 +90,64 @@ Ecommerceinventory/
 - Git
 - Visual Studio Code or Visual Studio
 
+### Clone Repository
+
+```bash
+git clone https://github.com/SHASHANKAUTOMOBILES/EcommerceInventory.git
+cd EcommerceInventory
+```
+
 ### Restore Dependencies
 
 ```bash
 dotnet restore
 ```
 
-### Build the Project
+### Build Project
 
 ```bash
 dotnet build
 ```
 
-### Initialize the Database
+### Initialize Database
 
 ```bash
 dotnet ef database update --project ECommerceInventory.API
 ```
 
-### Run the API
+### Run Application
 
 ```bash
-cd ECommerceInventory.API
-ASPNETCORE_ENVIRONMENT=Development dotnet run --no-launch-profile --urls http://127.0.0.1:5050
+ASPNETCORE_ENVIRONMENT=Development dotnet run --project ECommerceInventory.API --no-launch-profile --urls http://127.0.0.1:5051
 ```
 
-Base URL:
+## Interactive API Documentation
 
-```text
-http://127.0.0.1:5050
-```
+Open the following URLs after starting the application:
+
+| Resource | URL |
+|---|---|
+| Scalar API Reference | http://127.0.0.1:5051/scalar/v1 |
+| OpenAPI JSON | http://127.0.0.1:5051/openapi/v1.json |
+| Products | http://127.0.0.1:5051/api/products |
+| Orders | http://127.0.0.1:5051/api/orders |
+
+Scalar provides interactive API documentation and allows developers to send HTTP requests and inspect responses directly from the browser.
 
 ## API Endpoints
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | /api/products | Retrieve products |
-| GET | /api/orders | Retrieve orders |
+| GET | /api/products | Retrieve all products |
+| GET | /api/products/{id} | Retrieve a product by ID |
+| GET | /api/orders | Retrieve all orders |
 | POST | /api/orders | Place a new order |
 
-## Place an Order
+## Order Placement Example
 
 ### Request
+
+POST /api/orders
 
 ```json
 {
@@ -132,6 +172,16 @@ Assuming an initial stock of five laptops:
 }
 ```
 
+## Initial Seed Data
+
+| ID | Product | Price (INR) | Stock |
+|---|---|---:|---:|
+| 1 | Laptop | 45000 | 5 |
+| 2 | Mobile | 15000 | 10 |
+| 3 | Keyboard | 800 | 20 |
+
+Actual stock changes as orders are placed.
+
 ## HTTP Status Codes
 
 | Status Code | Description |
@@ -141,35 +191,33 @@ Assuming an initial stock of five laptops:
 | 404 Not Found | Product does not exist |
 | 409 Conflict | Insufficient stock or concurrency conflict |
 
-## Initial Seed Data
+## Optimistic Concurrency Control
 
-| ID | Product | Price (INR) | Stock |
-|---|---|---|---|
-| 1 | Laptop | 45000 | 5 |
-| 2 | Mobile | 15000 | 10 |
-| 3 | Keyboard | 800 | 20 |
+The application uses a Version property configured as an Entity Framework Core concurrency token.
 
-## Concurrency Control
+Whenever an order is successfully processed:
 
-The application implements optimistic concurrency control using a Version property configured as a concurrency token.
+1. Available stock is validated.
+2. The total order amount is calculated.
+3. Product stock is reduced.
+4. The product version is incremented.
+5. Changes are persisted to the database.
 
-Whenever an order is successfully processed, the product stock is reduced and its version is incremented.
+If a concurrent request attempts to update an outdated product version, Entity Framework Core raises a DbUpdateConcurrencyException.
 
-If another request attempts to update an outdated product version, Entity Framework Core raises a DbUpdateConcurrencyException.
+The API handles the exception and returns HTTP 409 Conflict.
 
-The API handles this exception and returns HTTP 409 Conflict.
-
-This mechanism helps prevent lost updates and overselling during concurrent order placement.
+This mechanism helps prevent lost updates and overselling.
 
 ## Automated Testing
 
-Run all tests from the solution directory:
+Run all automated tests:
 
 ```bash
 dotnet test
 ```
 
-### Verified Test Results
+### Verified Local Test Results
 
 | Metric | Result |
 |---|---|
@@ -178,6 +226,7 @@ dotnet test
 | Failed | 0 |
 | Skipped | 0 |
 | Pass Rate | 100% |
+| Build Status | Successful |
 
 ### Test Coverage Scenarios
 
@@ -192,12 +241,45 @@ dotnet test
 - Concurrent order integration testing
 - Overselling prevention
 
-## Conclusion
+## Manual API Verification
 
-The E-Commerce Inventory Management API demonstrates REST API development, relational database management, inventory consistency, optimistic concurrency control, and automated software testing.
+The following scenarios were verified using Scalar and browser requests:
+
+- Retrieve all products
+- Retrieve a specific product
+- Retrieve existing orders
+- Successfully place a new order
+- Verify automatic stock reduction
+- Verify product version increment
+- Reject orders exceeding available stock
+- Verify inventory remains unchanged after a rejected order
+
+## Continuous Integration
+
+The repository includes a GitHub Actions workflow for automated .NET build and testing.
+
+The workflow badge at the top of this README displays the reported CI status.
+
+## Engineering Concepts Demonstrated
+
+- REST API design
+- Dependency injection
+- Object-oriented programming
+- Relational database management
+- Entity Framework Core
+- Optimistic concurrency control
+- Inventory consistency
+- HTTP error handling
+- Unit and integration testing
+- Interactive API documentation
+- Continuous integration
 
 ## Author
 
 **Shashank Kumar Shekhar**
 
-Developed using ASP.NET Core, C#, Entity Framework Core, SQLite, and xUnit.
+GitHub: https://github.com/SHASHANKAUTOMOBILES
+
+## Conclusion
+
+This project demonstrates backend development, database integration, inventory management, concurrency handling, automated testing, and REST API documentation using the .NET ecosystem.
